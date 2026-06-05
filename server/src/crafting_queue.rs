@@ -222,6 +222,7 @@ pub fn start_crafting(ctx: &ReducerContext, recipe_id: u64) -> Result<(), String
         if let Some(mut item) = inventory_table.instance_id().find(instance_id) {
             if qty_to_consume >= item.quantity {
                 inventory_table.instance_id().delete(instance_id);
+                crate::items::clear_item_from_any_container(ctx, instance_id);
             } else {
                 item.quantity -= qty_to_consume;
                 inventory_table.instance_id().update(item);
