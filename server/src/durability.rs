@@ -1227,6 +1227,7 @@ pub fn consume_repair_materials(
         }
         for item_id in items_to_delete {
             inventory_items.instance_id().delete(item_id);
+            crate::items::clear_item_from_any_container(ctx, item_id);
         }
         
         if remaining_to_consume > 0 {
