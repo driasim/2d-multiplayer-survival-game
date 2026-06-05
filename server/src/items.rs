@@ -1506,10 +1506,8 @@ pub fn equip_armor_from_inventory(ctx: &ReducerContext, item_instance_id: u64) -
     // MODIFIED: Allow Inventory, Hotbar, or Unknown. Ownership is asserted by sender equipping.
     match &item_to_equip.location {
         ItemLocation::Inventory(data) => {
-            // Log if owner_id in location data doesn't match sender, but proceed.
             if data.owner_id != sender_id {
-                log::warn!("[EquipArmorInv] Item {} in Inventory slot owned by {:?}, but being equipped by {:?}. Proceeding with equip.", 
-                         item_instance_id, data.owner_id, sender_id);
+                return Err(format!("Item instance {} in Inventory slot not owned by caller.", item_instance_id));
             } else {
                 log::debug!("[EquipArmorInv] Item {} found in Inventory ({:?}), proceeding to equip for player {:?}.", 
                          item_instance_id, item_to_equip.location, sender_id);
@@ -1517,8 +1515,7 @@ pub fn equip_armor_from_inventory(ctx: &ReducerContext, item_instance_id: u64) -
         }
         ItemLocation::Hotbar(data) => {
             if data.owner_id != sender_id {
-                log::warn!("[EquipArmorInv] Item {} in Hotbar slot owned by {:?}, but being equipped by {:?}. Proceeding with equip.", 
-                         item_instance_id, data.owner_id, sender_id);
+                return Err(format!("Item instance {} in Hotbar slot not owned by caller.", item_instance_id));
             } else {
                 log::debug!("[EquipArmorInv] Item {} found in Hotbar ({:?}), proceeding to equip for player {:?}.", 
                          item_instance_id, item_to_equip.location, sender_id);
