@@ -118,6 +118,9 @@ const PVP_COMBAT_EXTENSION_WINDOW_MICROS: i64 = 5 * 60 * 1_000_000; // 5 minutes
 
 /// Checks if a player has active PvP status (enabled + not expired + combat extension)
 pub fn is_pvp_active_for_player(player: &Player, current_time: Timestamp) -> bool {
+    if !PVP_ENABLED {
+        return false;
+    }
     if !player.pvp_enabled {
         return false;
     }
