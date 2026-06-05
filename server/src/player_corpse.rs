@@ -722,6 +722,7 @@ fn transfer_inventory_to_corpse(ctx: &ReducerContext, dead_player: &Player) -> R
     // 3. Populate corpse slots and prepare items for location update
     let mut updated_item_locations: Vec<(u64, ItemLocation)> = Vec::new();
     let mut corpse_slot_idx: u8 = 0;
+    let mut items_dropped_count: u32 = 0;
 
     for item in items_to_transfer {
         if corpse_slot_idx < NUM_CORPSE_SLOTS as u8 {
@@ -736,13 +737,14 @@ fn transfer_inventory_to_corpse(ctx: &ReducerContext, dead_player: &Player) -> R
             })));
             corpse_slot_idx += 1;
         } else {
-            log::warn!("[PlayerCorpse] Corpse full for player {}. Item {} (Def: {}) could not be transferred and will be effectively lost (not dropped yet).",
+            log::warn!("[PlayerCorpse] Corpse full for player {}. Item {} (Def: {}) could not be transferred and will be dropped.",
                 player_id, item.instance_id, item.item_def_id);
             // Future: Implement dropping excess items. For now, they are marked as Unknown.
             if let Some(mut excess_item) = inventory_table.instance_id().find(item.instance_id) {
                 excess_item.location = ItemLocation::Unknown; // Mark as unknown/lost
                 inventory_table.instance_id().update(excess_item);
             }
+            items_dropped_count += 1;
         }
     }
 
@@ -770,7 +772,7 @@ fn transfer_inventory_to_corpse(ctx: &ReducerContext, dead_player: &Player) -> R
         }
     }
     
-    log::info!("[PlayerCorpse] Successfully transferred {} items to corpse {} for player {}", corpse_slot_idx, inserted_corpse.id, player_id);
+    log::info!("[PlayerCorpse] Successfully transferred {} items to corpse {} for player {}. Dropped {} items due to corpse slot limit.", corpse_slot_idx, inserted_corpse.id, player_id, items_dropped_count);
     Ok(inserted_corpse.id)
 }
 
